@@ -1,5 +1,5 @@
 """
-Extract & Load: Neon (PostgreSQL) -> BigQuery
+Extract & Load: Neon (PostgreSQL) -> BigQueryz
 
 Ten skrypt jest uruchamiany przez GitHub Actions (patrz .github/workflows/load.yml).
 Zmienne środowiskowe (NEON_CONNECTION_STRING, BQ_PROJECT_ID, BQ_DATASET, BQ_TABLE)
