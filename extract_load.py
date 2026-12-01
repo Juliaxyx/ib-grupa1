@@ -8,6 +8,7 @@ są ustawiane w kroku workflow, na podstawie GitHub Secrets.
 Studenci uzupełniają / modyfikują sekcję "KONFIGURACJA" poniżej.
 """
 
+import json
 import os
 import psycopg2
 import pandas as pd
@@ -20,17 +21,14 @@ from google.cloud import bigquery
 NEON_CONNECTION_STRING = os.environ["NEON_CONNECTION_STRING"]
 BQ_PROJECT_ID = os.environ["BQ_PROJECT_ID"]
 BQ_DATASET = os.environ["BQ_DATASET"]
-BQ_TABLE = os.environ["BQ_TABLE"]
-
-# TODO: nazwa tabeli źródłowej w Neon (ta, którą wypełnialiście w Lab 1)
-SOURCE_TABLE = "wypozyczenia"
+SOURCE_TABLES = json.loads(os.environ["SOURCE_TABLES"])
 
 # TODO: kolumna używana do wykrywania nowych/zmienionych wierszy przy incremental load
 INCREMENTAL_COLUMN = "updated_at"
 
 # TODO: "full_refresh" -> zawsze ładuje wszystko od nowa (nadpisuje tabelę w BigQuery)
 #       "incremental"  -> ładuje tylko wiersze nowsze niż ostatnio załadowane
-LOAD_MODE = "incremental"
+LOAD_MODE = "full_refresh"
 
 # ============================================================
 # LOGIKA -- zwykle nie trzeba tego modyfikować
@@ -54,15 +52,15 @@ def get_last_loaded_timestamp(bq_client: bigquery.Client, table_ref: str):
         return None
 
 
-def extract_from_neon(mode: str, last_ts=None) -> pd.DataFrame:
+def extract_from_neon(source_table: str, mode: str, last_ts=None) -> pd.DataFrame:
     """Łączy się z bazą Neon i wyciąga dane z tabeli źródłowej."""
     conn = psycopg2.connect(NEON_CONNECTION_STRING)
     try:
         if mode == "incremental" and last_ts is not None:
-            query = f"SELECT * FROM {SOURCE_TABLE} WHERE {INCREMENTAL_COLUMN} > %s"
+            query = f"SELECT * FROM {source_table} WHERE {INCREMENTAL_COLUMN} > %s"
             df = pd.read_sql(query, conn, params=(last_ts,))
         else:
-            query = f"SELECT * FROM {SOURCE_TABLE}"
+            query = f"SELECT * FROM {source_table}"
             df = pd.read_sql(query, conn)
     finally:
         conn.close()
@@ -88,23 +86,26 @@ def load_to_bigquery(df: pd.DataFrame, table_ref: str, mode: str):
 
 
 def main():
-    table_ref = f"{BQ_PROJECT_ID}.{BQ_DATASET}.{BQ_TABLE}"
     bq_client = bigquery.Client()
 
-    last_ts = None
-    if LOAD_MODE == "incremental":
-        last_ts = get_last_loaded_timestamp(bq_client, table_ref)
-        print(f"Ostatni załadowany timestamp w BigQuery: {last_ts}")
+    for source_table in SOURCE_TABLES:
+        table_ref = f"{BQ_PROJECT_ID}.{BQ_DATASET}.{source_table}"
+        print(f"\n--- Ładowanie tabeli: {source_table} ---")
 
-    df = extract_from_neon(LOAD_MODE, last_ts)
-    print(f"Wyciągnięto {len(df)} wierszy z Neon (tabela źródłowa: {SOURCE_TABLE})")
+        last_ts = None
+        if LOAD_MODE == "incremental":
+            last_ts = get_last_loaded_timestamp(bq_client, table_ref)
+            print(f"Ostatni załadowany timestamp w BigQuery: {last_ts}")
 
-    if df.empty:
-        print("Brak nowych danych do załadowania -- kończę.")
-        return
+        df = extract_from_neon(source_table, LOAD_MODE, last_ts)
+        print(f"Wyciągnięto {len(df)} wierszy z Neon (tabela źródłowa: {source_table})")
 
-    job = load_to_bigquery(df, table_ref, LOAD_MODE)
-    print(f"Załadowano {job.output_rows} wierszy do {table_ref} (tryb: {LOAD_MODE})")
+        if df.empty:
+            print("Brak nowych danych do załadowania -- przechodzę do następnej tabeli.")
+            continue
+
+        job = load_to_bigquery(df, table_ref, LOAD_MODE)
+        print(f"Załadowano {job.output_rows} wierszy do {table_ref} (tryb: {LOAD_MODE})")
 
 
 if __name__ == "__main__":

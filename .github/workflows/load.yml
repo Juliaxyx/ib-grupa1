@@ -32,7 +32,7 @@ jobs:
           # --- TODO: studenci uzupełniają poniższe trzy wartości ---
           BQ_PROJECT_ID: bubbly-realm-514710-p0
           BQ_DATASET: IDA_loadDate
-          BQ_TABLE: LoadDate
+          SOURCE_TABLES: '["filmy", "klienci", "wypozyczenia", "oceny"]'
         run: python extract_load.py
 
       - name: Clean up key file
