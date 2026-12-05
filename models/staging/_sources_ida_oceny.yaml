@@ -1,0 +1,7 @@
+sources:
+  - name: lab3
+    database: bubbly-realm-514710-p0
+    schema: IDA_loadDate
+    tables:
+      - name: oceny
+        identifier: oceny
