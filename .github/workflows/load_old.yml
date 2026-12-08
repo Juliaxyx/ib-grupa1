@@ -1,10 +1,10 @@
-name: Load data from Neon to BigQuery
+#name: Load data from Neon to BigQuery
 
 # Uruchamiane ręcznie (do testów na labie) lub wg harmonogramu
-on:
-  workflow_dispatch:      # pozwala odpalić workflow ręcznie z zakładki Actions
-  schedule:
-    - cron: '0 6 * * *'   # przykładowy harmonogram: codziennie o 6:00 UTC
+#on:
+#  workflow_dispatch:      # pozwala odpalić workflow ręcznie z zakładki Actions
+#  schedule:
+#    - cron: '0 6 * * *'   # przykładowy harmonogram: codziennie o 6:00 UTC
 
 jobs:
   extract-and-load:
