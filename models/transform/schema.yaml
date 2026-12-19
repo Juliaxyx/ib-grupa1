@@ -1,0 +1,282 @@
+version: 2
+
+models:
+  # --- FILMY (SCD1 i SCD2) ---
+  - name: trf_filmy_scd1
+    description: "Ostatnia wersja każdego filmu (SCD typu 1)."
+    columns:
+      - name: filmid
+        description: "Klucz biznesowy filmu."
+        data_tests:
+          - unique
+          - not_null
+      - name: tytul
+        description: "Tytuł filmu."
+      - name: gatunek
+        description: "Gatunek filmu."
+      - name: rokprodukcji
+        description: "Rok produkcji filmu."
+      - name: cenawypozyczenia
+        description: "Cena wypożyczenia filmu."
+      - name: liczbadostepnychsztuk
+        description: "Liczba dostępnych sztuk filmu."
+      - name: updated_at
+        description: "Data i godzina ostatniej modyfikacji rekordu."
+        data_tests:
+          - not_null
+
+  - name: trf_filmy_scd2
+    description: "Historia zmian filmów w ujęciu dziennym (SCD typu 2)."
+    columns:
+      - name: film_sk
+        description: "Klucz zastępczy wersji filmu (md5 z filmid i reference_date)."
+        data_tests:
+          - unique
+          - not_null
+      - name: filmid
+        description: "Klucz biznesowy filmu (powtarza się w kolejnych wersjach)."
+        data_tests:
+          - not_null
+      - name: tytul
+        description: "Tytuł filmu w danej wersji."
+      - name: gatunek
+        description: "Gatunek filmu w danej wersji."
+      - name: rokprodukcji
+        description: "Rok produkcji filmu w danej wersji."
+      - name: cenawypozyczenia
+        description: "Cena wypożyczenia filmu w danej wersji."
+      - name: liczbadostepnychsztuk
+        description: "Liczba dostępnych sztuk filmu w danej wersji."
+      - name: valid_from
+        description: "Data początku obowiązywania wersji."
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: "Data końca obowiązywania wersji (NULL dla wersji aktywnej)."
+      - name: is_active
+        description: "Flaga określająca, czy wersja jest aktualnie aktywna."
+        data_tests:
+          - not_null
+
+  # --- KLIENCI (SCD1 i SCD2) ---
+  - name: trf_klienci_scd1
+    description: "Ostatnia wersja każdego klienta (SCD typu 1)."
+    columns:
+      - name: klientid
+        description: "Klucz biznesowy klienta."
+        data_tests:
+          - unique
+          - not_null
+      - name: imie
+        description: "Imię klienta."
+      - name: nazwisko
+        description: "Nazwisko klienta."
+      - name: email
+        description: "Adres e-mail klienta."
+      - name: telefon
+        description: "Numer telefonu klienta."
+      - name: datarejestracji
+        description: "Data rejestracji klienta."
+      - name: iloscwypozyczen
+        description: "Liczba wypożyczeń klienta."
+      - name: updated_at
+        description: "Data i godzina ostatniej modyfikacji rekordu."
+        data_tests:
+          - not_null
+
+  - name: trf_klienci_scd2
+    description: "Historia zmian klientów w ujęciu dziennym (SCD typu 2)."
+    columns:
+      - name: klient_sk
+        description: "Klucz zastępczy wersji klienta (md5 z klientid i reference_date)."
+        data_tests:
+          - unique
+          - not_null
+      - name: klientid
+        description: "Klucz biznesowy klienta (powtarza się w kolejnych wersjach)."
+        data_tests:
+          - not_null
+      - name: imie
+        description: "Imię klienta w danej wersji."
+      - name: nazwisko
+        description: "Nazwisko klienta w danej wersji."
+      - name: email
+        description: "Adres e-mail klienta w danej wersji."
+      - name: telefon
+        description: "Numer telefonu klienta w danej wersji."
+      - name: datarejestracji
+        description: "Data rejestracji klienta."
+      - name: iloscwypozyczen
+        description: "Liczba wypożyczeń klienta w danej wersji."
+      - name: valid_from
+        description: "Data początku obowiązywania wersji."
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: "Data końca obowiązywania wersji (NULL dla wersji aktywnej)."
+      - name: is_active
+        description: "Flaga określająca, czy wersja jest aktualnie aktywna."
+        data_tests:
+          - not_null
+
+  # --- OCENY (SCD1 i SCD2) ---
+  - name: trf_oceny_scd1
+    description: "Ostatnia wersja każdej oceny (SCD typu 1)."
+    columns:
+      - name: ocenaid
+        description: "Klucz biznesowy oceny."
+        data_tests:
+          - unique
+          - not_null
+      - name: filmid
+        description: "Klucz obcy do tabeli filmów."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('trf_filmy_scd1')
+                field: filmid
+      - name: klientid
+        description: "Klucz obcy do tabeli klientów."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('trf_klienci_scd1')
+                field: klientid
+      - name: ocena
+        description: "Wartość oceny."
+      - name: komentarz
+        description: "Komentarz do oceny."
+      - name: datadodania
+        description: "Data i godzina dodania oceny."
+      - name: updated_at
+        description: "Data i godzina ostatniej modyfikacji rekordu."
+        data_tests:
+          - not_null
+
+  - name: trf_oceny_scd2
+    description: "Historia zmian ocen w ujęciu dziennym (SCD typu 2)."
+    columns:
+      - name: oceny_sk
+        description: "Klucz zastępczy wersji oceny (md5 z ocenaid i reference_date)."
+        data_tests:
+          - unique
+          - not_null
+      - name: ocenaid
+        description: "Klucz biznesowy oceny (powtarza się w kolejnych wersjach)."
+        data_tests:
+          - not_null
+      - name: filmid
+        description: "Klucz obcy do filmu."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('trf_filmy_scd1')
+                field: filmid
+      - name: klientid
+        description: "Klucz obcy do klienta."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('trf_klienci_scd1')
+                field: klientid
+      - name: ocena
+        description: "Wartość oceny w danej wersji."
+      - name: komentarz
+        description: "Komentarz do oceny w danej wersji."
+      - name: datadodania
+        description: "Data i godzina dodania oceny."
+      - name: valid_from
+        description: "Data początku obowiązywania wersji."
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: "Data końca obowiązywania wersji (NULL dla wersji aktywnej)."
+      - name: is_active
+        description: "Flaga określająca, czy wersja jest aktualnie aktywna."
+        data_tests:
+          - not_null
+
+  # --- WYPOZYCZENIA (SCD1 i SCD2) ---
+  - name: trf_wypozyczenia_scd1
+    description: "Ostatnia wersja każdego wypożyczenia (SCD typu 1)."
+    columns:
+      - name: wypozyczenieid
+        description: "Klucz biznesowy wypożyczenia."
+        data_tests:
+          - unique
+          - not_null
+      - name: klientid
+        description: "Klucz obcy do tabeli klientów."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('trf_klienci_scd1')
+                field: klientid
+      - name: filmid
+        description: "Klucz obcy do tabeli filmów."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('trf_filmy_scd1')
+                field: filmid
+      - name: datawypozyczenia
+        description: "Data i godzina wypożyczenia."
+      - name: datazwrotu
+        description: "Data i godzina zwrotu (NULL, jeśli nie zwrócono)."
+      - name: statuswypozyczenia
+        description: "Status wypożyczenia."
+      - name: updated_at
+        description: "Data i godzina ostatniej modyfikacji rekordu."
+        data_tests:
+          - not_null
+
+  - name: trf_wypozyczenia_scd2
+    description: "Historia zmian wypożyczeń w ujęciu dziennym (SCD typu 2)."
+    columns:
+      - name: test_sk
+        description: "Klucz zastępczy wersji wypożyczenia (md5 z wypozyczenieid i reference_date)."
+        data_tests:
+          - unique
+          - not_null
+      - name: wypozyczenieid
+        description: "Klucz biznesowy wypożyczenia (powtarza się w kolejnych wersjach)."
+        data_tests:
+          - not_null
+      - name: klientid
+        description: "Klucz obcy do klienta."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('trf_klienci_scd1')
+                field: klientid
+      - name: filmid
+        description: "Klucz obcy do filmu."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('trf_filmy_scd1')
+                field: filmid
+      - name: datawypozyczenia
+        description: "Data i godzina wypożyczenia."
+      - name: datazwrotu
+        description: "Data i godzina zwrotu (NULL, jeśli nie zwrócono)."
+      - name: statuswypozyczenia
+        description: "Status wypożyczenia w danej wersji."
+      - name: valid_from
+        description: "Data początku obowiązywania wersji."
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: "Data końca obowiązywania wersji (NULL dla wersji aktywnej)."
+      - name: is_active
+        description: "Flaga określająca, czy wersja jest aktualnie aktywna."
+        data_tests:
+          - not_null
